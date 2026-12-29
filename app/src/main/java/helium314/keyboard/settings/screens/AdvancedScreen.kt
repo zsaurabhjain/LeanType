@@ -393,7 +393,7 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
                 }
             )
         }
-    }
+    },
     Setting(context, SettingsWithoutKey.HUGGINGFACE_TOKEN, R.string.huggingface_token_title, R.string.huggingface_token_summary) { setting ->
         var showDialog by rememberSaveable { mutableStateOf(false) }
         val ctx = LocalContext.current
