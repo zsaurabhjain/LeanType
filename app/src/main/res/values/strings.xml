@@ -689,6 +689,9 @@
     <string name="huggingface_token_hint">Enter API key</string>
     <string name="get_groq_key">Get Groq Key</string>
     <string name="get_huggingface_key">Get API Token</string>
+    <string name="openai_voice_key_title">OpenAI API key (voice)</string>
+    <string name="openai_voice_key_summary">Used for voice dictation with OpenAI transcription</string>
+    <string name="get_openai_key">Get OpenAI API key</string>
     <string name="huggingface_no_token">API token not set. Go to Settings → AI integration.</string>
     <string name="huggingface_model_title">Model</string>
     <string name="huggingface_model_summary">Select Groq model</string>

@@ -78,6 +78,7 @@ private fun StandardAIIntegrationScreen(onClickBack: () -> Unit) {
                 add(SettingsWithoutKey.CLOUD_AI_MAX_TOKENS)
             }
             "OPENAI" -> {
+                add(SettingsWithoutKey.OPENAI_VOICE_API_KEY)
                 add(SettingsWithoutKey.HUGGINGFACE_TOKEN)
                 add(SettingsWithoutKey.HUGGINGFACE_MODEL)
                 add(SettingsWithoutKey.HUGGINGFACE_ENDPOINT)

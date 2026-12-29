@@ -286,6 +286,20 @@ class ProofreadService(private val context: Context) {
         }
     }
 
+    // OpenAI API key used for voice transcription (kept separate from the HuggingFace token)
+    fun getOpenAiVoiceKey(): String? = securePrefs.getString(KEY_OPENAI_VOICE_KEY, null)?.takeIf { it.isNotBlank() }
+
+    fun setOpenAiVoiceKey(key: String?) {
+        securePrefs.edit().apply {
+            if (key.isNullOrBlank()) {
+                remove(KEY_OPENAI_VOICE_KEY)
+            } else {
+                putString(KEY_OPENAI_VOICE_KEY, key.trim())
+            }
+            apply()
+        }
+    }
+
     // HuggingFace model name
     fun getHuggingFaceModel(): String = securePrefs.getString(KEY_HF_MODEL, DEFAULT_HF_MODEL) ?: DEFAULT_HF_MODEL
 
@@ -948,16 +962,13 @@ class ProofreadService(private val context: Context) {
     }
 
     private fun openAiTranscribe(audioBytes: ByteArray, language: String?, previousText: String?): Result<String> {
-        val token = getHuggingFaceToken()
+        val token = getOpenAiVoiceKey()
         if (token.isNullOrBlank()) {
             return Result.failure(ProofreadException(context.getString(R.string.huggingface_no_token)))
         }
         val model = getVoiceHuggingFaceModel().ifBlank { DEFAULT_VOICE_HF_MODEL }
-        val chatEndpoint = getHuggingFaceEndpoint()
-        // no guessing: the token and the recording belong to the server the user entered, and to no other
-        val endpoint = NetworkUtils.audioEndpointFor(chatEndpoint) ?: return Result.failure(
-            ProofreadException("${context.getString(R.string.huggingface_endpoint_title)}: $chatEndpoint")
-        )
+        // fixed endpoint: the OpenAI key is only ever sent to OpenAI itself
+        val endpoint = OPENAI_TRANSCRIPTIONS_ENDPOINT
         val prompt = transcriptionPrompt(context.prefs().getString(VoiceConstants.PREF_VOICE_CUSTOM_PROMPT, ""), previousText)
         return uploadAudioMultipart(endpoint, token, model, audioBytes, language, prompt)
     }
@@ -1103,6 +1114,8 @@ class ProofreadService(private val context: Context) {
         private const val KEY_SOURCE_LANGUAGE = "pref_translation_source_language"
         private const val KEY_PROVIDER = "ai_provider"
         private const val KEY_HF_TOKEN = "huggingface_token"
+        private const val KEY_OPENAI_VOICE_KEY = "openai_voice_api_key"
+        private const val OPENAI_TRANSCRIPTIONS_ENDPOINT = "https://api.openai.com/v1/audio/transcriptions"
         private const val KEY_HF_MODEL = "huggingface_model"
         private const val KEY_TRANSLATE_HF_MODEL = "translate_huggingface_model"
         private const val KEY_HF_ENDPOINT = "huggingface_endpoint"

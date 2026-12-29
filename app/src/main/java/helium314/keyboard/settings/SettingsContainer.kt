@@ -254,6 +254,7 @@ object SettingsWithoutKey {
     const val AI_PROVIDER = "ai_provider"
     const val GROQ_TOKEN = "groq_token"
     const val HUGGINGFACE_TOKEN = "huggingface_token"
+    const val OPENAI_VOICE_API_KEY = "openai_voice_api_key"
     const val HUGGINGFACE_MODEL = "huggingface_model"
     const val HUGGINGFACE_ENDPOINT = "huggingface_endpoint"
     const val GROQ_MODEL = "groq_model"

@@ -117,6 +117,7 @@ private val aiIntegrationSettingKeys = setOf(
     SettingsWithoutKey.GEMINI_API_KEY, SettingsWithoutKey.GEMINI_MODEL, SettingsWithoutKey.AI_PROVIDER,
     SettingsWithoutKey.GROQ_TOKEN, SettingsWithoutKey.GROQ_MODEL,
     SettingsWithoutKey.HUGGINGFACE_TOKEN, SettingsWithoutKey.HUGGINGFACE_MODEL, SettingsWithoutKey.HUGGINGFACE_ENDPOINT,
+    SettingsWithoutKey.OPENAI_VOICE_API_KEY,
     SettingsWithoutKey.OPENAI_USE_MAX_COMPLETION_TOKENS, SettingsWithoutKey.OPENAI_OMIT_TEMPERATURE,
     SettingsWithoutKey.AI_ALLOW_INSECURE_CONNECTIONS, SettingsWithoutKey.CLOUD_AI_MAX_TOKENS,
     SettingsWithoutKey.TRANSLATE_GEMINI_MODEL, SettingsWithoutKey.TRANSLATE_GROQ_MODEL, SettingsWithoutKey.TRANSLATE_HUGGINGFACE_MODEL,
@@ -364,6 +365,35 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
             )
         }
     },
+    Setting(context, SettingsWithoutKey.OPENAI_VOICE_API_KEY, R.string.openai_voice_key_title, R.string.openai_voice_key_summary) { setting ->
+        var showDialog by rememberSaveable { mutableStateOf(false) }
+        val ctx = LocalContext.current
+        val service = remember { helium314.keyboard.latin.utils.ProofreadService(ctx) }
+        Preference(
+            name = setting.title,
+            description = if (service.getOpenAiVoiceKey() != null) stringResource(R.string.key_set) else stringResource(R.string.key_not_set),
+            onClick = { showDialog = true }
+        )
+        if (showDialog) {
+            TextInputDialog(
+                onDismissRequest = { showDialog = false },
+                textInputLabel = { Text(stringResource(R.string.huggingface_token_hint)) },
+                initialText = service.getOpenAiVoiceKey() ?: "",
+                onConfirmed = { service.setOpenAiVoiceKey(it) },
+                title = { Text(stringResource(R.string.openai_voice_key_title)) },
+                neutralButtonText = if (service.getOpenAiVoiceKey() != null) stringResource(R.string.delete) else null,
+                onNeutral = { service.setOpenAiVoiceKey(null) },
+                extraContent = {
+                    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+                    TextButton(
+                        onClick = { uriHandler.openUri("https://platform.openai.com/api-keys") }
+                    ) {
+                        Text(stringResource(R.string.get_openai_key))
+                    }
+                }
+            )
+        }
+    }
     Setting(context, SettingsWithoutKey.HUGGINGFACE_TOKEN, R.string.huggingface_token_title, R.string.huggingface_token_summary) { setting ->
         var showDialog by rememberSaveable { mutableStateOf(false) }
         val ctx = LocalContext.current
