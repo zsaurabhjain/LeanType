@@ -176,6 +176,9 @@ class ProofreadService(private val context: Context) {
     
     // HuggingFace stubs
     fun getHuggingFaceToken(): String? = null
+    // offline build has no cloud voice, so the OpenAI key is never stored or used
+    fun getOpenAiVoiceKey(): String? = null
+    fun setOpenAiVoiceKey(key: String?) {}
     fun setHuggingFaceToken(token: String?) { /* No-op */ }
     fun getHuggingFaceModel(): String = "Offline Mode"
     fun setHuggingFaceModel(model: String) { /* No-op */ }
