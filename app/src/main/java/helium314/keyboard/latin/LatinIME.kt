@@ -1671,6 +1671,34 @@ class LatinIME : InputMethodService(),
         keyboardActionListener.onCodeInput(codePoint, x, y, isKeyRepeat)
     }
 
+    /** the voice key, also used by a long press on the space bar: starts or stops dictation, or opens the set-up */
+    fun onVoiceKey() {
+        when (richImm.currentVoiceProvider) {
+            VoiceConstants.VOICE_PROVIDER_OFFLINE, VoiceConstants.VOICE_PROVIDER_ONLINE -> {
+                if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    voiceInputManager?.let { vim ->
+                        when (VoiceInputManager.voiceKeyActionFor(vim.getState(), vim.isRecording())) {
+                            VoiceInputManager.Companion.VoiceKeyAction.STOP -> vim.stopVoice()
+                            VoiceInputManager.Companion.VoiceKeyAction.START -> vim.startVoice()
+                            VoiceInputManager.Companion.VoiceKeyAction.IGNORE -> Unit
+                        }
+                    }
+                } else if (!isDeviceLocked(this)) {
+                    // Android hides toasts of a keyboard that may not send notifications
+                    launchSettings(SettingsDestination.OfflineVoice)
+                } else {
+                    Toast.makeText(this, "Microphone permission required for voice input. Enable in Settings -> Voice Input", Toast.LENGTH_LONG).show()
+                }
+            }
+            VoiceConstants.VOICE_PROVIDER_THIRD_PARTY -> {
+                richImm.switchToShortcutIme(this)
+            }
+            VoiceConstants.VOICE_PROVIDER_NONE -> {
+                // Voice input is disabled
+            }
+        }
+    }
+
     fun onEvent(event: Event) {
         // any further input keeps the typed letter
         if (event.keyCode != KeyCode.SHIFT) dismissPhysicalKeyChoices()
@@ -1706,30 +1734,7 @@ class LatinIME : InputMethodService(),
             return
         }
         if (event.keyCode == KeyCode.VOICE_INPUT) {
-            when (richImm.currentVoiceProvider) {
-                VoiceConstants.VOICE_PROVIDER_OFFLINE, VoiceConstants.VOICE_PROVIDER_ONLINE -> {
-                    if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                        voiceInputManager?.let { vim ->
-                            when (VoiceInputManager.voiceKeyActionFor(vim.getState(), vim.isRecording())) {
-                                VoiceInputManager.Companion.VoiceKeyAction.STOP -> vim.stopVoice()
-                                VoiceInputManager.Companion.VoiceKeyAction.START -> vim.startVoice()
-                                VoiceInputManager.Companion.VoiceKeyAction.IGNORE -> Unit
-                            }
-                        }
-                    } else if (!isDeviceLocked(this)) {
-                        // Android hides toasts of a keyboard that may not send notifications
-                        launchSettings(SettingsDestination.OfflineVoice)
-                    } else {
-                        Toast.makeText(this, "Microphone permission required for voice input. Enable in Settings -> Voice Input", Toast.LENGTH_LONG).show()
-                    }
-                }
-                VoiceConstants.VOICE_PROVIDER_THIRD_PARTY -> {
-                    richImm.switchToShortcutIme(this)
-                }
-                VoiceConstants.VOICE_PROVIDER_NONE -> {
-                    // Voice input is disabled
-                }
-            }
+            onVoiceKey()
             return
         }
         

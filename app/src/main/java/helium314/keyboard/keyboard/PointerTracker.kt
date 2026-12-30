@@ -1282,6 +1282,7 @@ class PointerTracker private constructor(
         val request = when {
             code == KeyCode.LANGUAGE_SWITCH || spaceLongPress == "input_method_picker" -> Constants.CUSTOM_CODE_SHOW_INPUT_METHOD_PICKER
             spaceLongPress == "switch_language" -> Constants.CUSTOM_CODE_SWITCH_LANGUAGE
+            spaceLongPress == "voice_input" -> Constants.CUSTOM_CODE_VOICE_INPUT
             else -> null
         }
         if (request != null && sListener.onCustomRequest(request)) {

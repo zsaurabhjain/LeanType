@@ -260,6 +260,7 @@ fun createPreferencesSettings(context: Context) = listOf(
             listOf(
                 stringResource(R.string.select_input_method) to "input_method_picker",
                 stringResource(R.string.switch_language) to "switch_language",
+                stringResource(R.string.voice_input_title) to "voice_input",
                 stringResource(R.string.action_none) to "none"
             ),
             // until changed here, the value comes from the old on/off switch
