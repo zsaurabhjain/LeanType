@@ -119,7 +119,7 @@ android {
         if (number.isNotEmpty()) {
             outputs.all {
                 val output = this as? com.android.build.gradle.api.ApkVariantOutput
-                output?.outputFileName = "$number-Vaani_${defaultConfig.versionName}$betaSuffix-${flavor}.apk"
+                output?.outputFileName = "$number-Flow_${defaultConfig.versionName}$betaSuffix-${flavor}.apk"
             }
         }
     }
