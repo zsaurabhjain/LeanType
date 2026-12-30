@@ -297,11 +297,23 @@ class VoiceInputManager(
             startPiecewiseRecording()
             return
         }
+        // with an OpenAI key, text streams in while speaking; the audio is not sent again at the end
+        val openAiKey = ProofreadService(ims).getOpenAiVoiceKey()
+        if (!openAiKey.isNullOrBlank()) {
+            realtimeTranscriber = OpenAiRealtimeTranscriber(
+                apiKey = openAiKey,
+                onPartial = { text -> mainHandler.post { if (activeSessionId == sessionId) syncRecognizedText(text, false) } },
+                onFinal = { text -> mainHandler.post { if (activeSessionId == sessionId) finishRealtime(sessionId, openAiKey, text) } },
+                onError = { msg -> mainHandler.post { if (activeSessionId == sessionId) failRealtime(msg) } },
+            ).also { it.start() }
+        }
         val started = startAudioRecordingThread()
         if (started) {
             updateState(VoiceState.RECORDING)
         } else {
             notifyError("Failed to start audio recording")
+            realtimeTranscriber?.close()
+            realtimeTranscriber = null
             cleanupSession()
             updateState(VoiceState.ERROR)
         }
@@ -604,9 +616,11 @@ class VoiceInputManager(
                 if (!isOnline && writePfd != null) {
                     outputStream = FileOutputStream(writePfd.fileDescriptor)
                 }
+                val realtime = realtimeTranscriber
                 while (isRecording.get()) {
                     val read = audioRecord?.read(buffer, 0, buffer.size) ?: -1
                     if (read > 0) {
+                        realtime?.sendPcm16k(buffer, read)
                         if (piece != null) {
                             piece.write(buffer, 0, read)
                         } else if (isOnline) {
@@ -817,7 +831,10 @@ class VoiceInputManager(
             updateState(VoiceState.PROCESSING_FINAL)
             scheduleProcessingTimeout()
             stopAudioLoop()
-            if (isCurrentSessionOnline && !piecewiseActive) {
+            val realtime = realtimeTranscriber
+            if (realtime != null && !piecewiseActive) {
+                realtime.finish() // final text arrives through finishRealtime
+            } else if (isCurrentSessionOnline && !piecewiseActive) {
                 processOnlineTranscription()
             } else if (!piecewiseActive) {
                 pluginManager.stopSession()
@@ -1418,7 +1435,45 @@ class VoiceInputManager(
         lastPartialText = null
     }
 
+    private var realtimeTranscriber: OpenAiRealtimeTranscriber? = null
+
+    /** Final text of a realtime dictation: runs the OpenAI cleanup, then writes the text. Raw text is used if cleanup fails. */
+    private fun finishRealtime(sessionId: String, apiKey: String, rawText: String) {
+        if (activeSessionId != sessionId) return
+        realtimeTranscriber = null
+        val text = rawText.trim()
+        if (text.isEmpty()) {
+            cleanupSession()
+            updateState(VoiceState.IDLE)
+            return
+        }
+        Thread {
+            val cleaned = try {
+                OpenAiCleanup.clean(apiKey, text)
+            } catch (e: Exception) {
+                Log.w(TAG, "Cleanup failed, using raw text", e)
+                null
+            } ?: text
+            mainHandler.post {
+                if (activeSessionId == sessionId) {
+                    syncRecognizedText(cleaned, true)
+                    cleanupSession()
+                    updateState(VoiceState.IDLE)
+                }
+            }
+        }.start()
+    }
+
+    private fun failRealtime(message: String) {
+        realtimeTranscriber = null
+        notifyError(message)
+        cleanupSession()
+        updateState(VoiceState.ERROR)
+    }
+
     private fun cleanupSession() {
+        realtimeTranscriber?.close()
+        realtimeTranscriber = null
         cancelConnectingTimeout()
         cancelHandshakeTimeout()
         cancelProcessingTimeout()

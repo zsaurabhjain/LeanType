@@ -246,6 +246,8 @@ dependencies {
     implementation("androidx.emoji2:emoji2:1.4.0")
     // coil for still thumbnail loading (coil-gif omitted to protect IME memory)
     implementation("io.coil-kt:coil:2.6.0")
+    // websocket for OpenAI realtime transcription
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     // kotlin
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
