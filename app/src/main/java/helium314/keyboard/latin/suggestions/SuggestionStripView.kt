@@ -1740,7 +1740,9 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             for (pinnedKey in pinnedKeysList) {
                 if (pinnedKey == ToolbarKey.GIF && isPassword) continue
                 val button = createToolbarKey(context, pinnedKey)
-                button.layoutParams = LinearLayout.LayoutParams(effectiveDim, effectiveDim).apply {
+                // the voice key is bigger so it is easy to hit next to the proofread button
+                val size = if (pinnedKey == ToolbarKey.VOICE) (effectiveDim * 1.35f).toInt() else effectiveDim
+                button.layoutParams = LinearLayout.LayoutParams(size, size).apply {
                     gravity = Gravity.CENTER_VERTICAL
                 }
                 button.setPadding(keyPadding, keyPadding, keyPadding, keyPadding)

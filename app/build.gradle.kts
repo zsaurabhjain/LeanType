@@ -93,7 +93,6 @@ android {
             // and for better performance in case users want to install a debug APK
             isMinifyEnabled = false
             isJniDebuggable = false
-            applicationIdSuffix = ".debug"
             ndk {
                 abiFilters.add("x86_64")
             }
@@ -107,7 +106,6 @@ android {
             isMinifyEnabled = false
             isJniDebuggable = false
             signingConfig = signingConfigs.getByName("debug")
-            applicationIdSuffix = ".debug"
         }
     }
 
@@ -121,7 +119,7 @@ android {
         if (number.isNotEmpty()) {
             outputs.all {
                 val output = this as? com.android.build.gradle.api.ApkVariantOutput
-                output?.outputFileName = "$number-LeanType_${defaultConfig.versionName}$betaSuffix-${flavor}-${buildType.name}.apk"
+                output?.outputFileName = "$number-Vaani_${defaultConfig.versionName}$betaSuffix-${flavor}.apk"
             }
         }
     }
