@@ -78,7 +78,8 @@ class OpenAiRealtimeTranscriber(
             Log.w(TAG, "Realtime connection failed", t)
             val deliverNow = synchronized(lock) { !delivered && !finishing }
             if (deliverNow) {
-                fail(t.message ?: "Connection failed")
+                val code = response?.code?.let { " (HTTP $it)" } ?: ""
+                fail("Connection failed$code: ${t.message ?: "unknown"}")
             } else {
                 deliverFinal(fullText())
             }
@@ -147,7 +148,10 @@ class OpenAiRealtimeTranscriber(
             }
             "conversation.item.input_audio_transcription.failed", "error" -> {
                 Log.w(TAG, "Realtime error: $event")
-                fail("Voice transcription failed")
+                // show OpenAI's own message so the cause is visible on the phone
+                val detail = event.optJSONObject("error")?.optString("message")?.takeIf { it.isNotBlank() }
+                    ?: event.optString("type")
+                fail("Voice error: $detail")
             }
         }
     }
